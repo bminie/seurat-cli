@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions: every workflow pins its actions to commit SHAs, updated to the latest releases (checkout v7, setup-python v7, upload-artifact v7, setup-micromamba v3, setup-nextflow v3, setup-r v2.14, and the Docker actions' current majors), all on Node 24. The test workflows get a read-only token and don't keep git credentials after checkout
 - R code passes lintr with no findings (indentation, line length, operator spacing, implicit returns; formatting only). The R Syntax Check workflow pins lintr 3.4.0, turns off `object_usage_linter` (it needs Seurat and the other packages installed, and otherwise reports only false positives), and now fails on lint findings
 - Sample lists (`--input_list`) skip `#` comment lines
+- Requires Seurat 6.0.1 (was 6.0.0), which fixes Atera segmentation coordinates read from padded Zarr chunks. The Dockerfile pins the version in `SEURAT_VERSION`, so a new Seurat release no longer gets skipped because Docker reused a cached layer with the old one
 - Snakemake finds the scripts relative to the Snakefile, not the launch directory
 - Snakemake demo config only passes `--demo` to entry-point steps, so downstream steps use upstream outputs; demo can now run the `basic` and `integration` workflows
 - Conda environments: removed `bioconductor-batchelor` (no osx-arm64 build), install presto from bioconda, add `r-remotes`, drop the `defaults` channel, require Snakemake >= 8 and Nextflow >= 24.04

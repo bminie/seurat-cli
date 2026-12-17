@@ -46,8 +46,10 @@ install_and_load <- function(packages = NULL, bioc_packages = NULL, quiet = FALS
 
 #' Oldest Seurat release the scripts support
 #'
-#' install_seurat.R and the Docker image install at least this version.
-seurat_min_version <- "6.0.0"
+#' install_seurat.R and the Docker image install at least this version. Keep
+#' SEURAT_VERSION in the Dockerfile the same. 6.0.1 fixes Atera segmentation
+#' coordinates that 6.0.0 could read incorrectly.
+seurat_min_version <- "6.0.1"
 
 #' Stop with install instructions if the installed Seurat is too old
 check_seurat_version <- function() {

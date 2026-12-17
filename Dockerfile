@@ -93,8 +93,14 @@ RUN R -e "install.packages(c( \
     'png' \
 ))"
 
-# Install Seurat and sctransform
-RUN R -e "install.packages(c('Seurat', 'sctransform'))"
+# Install Seurat and sctransform. SEURAT_VERSION is the oldest release the
+# image accepts (seurat_min_version in utils/common.R). Raise both together
+# when Seurat has a new release: changing it makes Docker rerun this step
+# instead of reusing a cached layer with the old Seurat.
+ARG SEURAT_VERSION=6.0.1
+RUN R -e "install.packages(c('Seurat', 'sctransform')); \
+    if (packageVersion('Seurat') < '${SEURAT_VERSION}') \
+      stop('Seurat >= ${SEURAT_VERSION} required, got ', packageVersion('Seurat'))"
 
 # Install glmGamPoi for faster SCTransform v2
 RUN R -e "BiocManager::install('glmGamPoi', ask=FALSE, update=FALSE)"
@@ -133,8 +139,8 @@ RUN Rscript -e " \
     if (length(missing) > 0) { \
       message('Missing R packages: ', paste(missing, collapse = ', ')); quit(status = 1) \
     }; \
-    if (packageVersion('Seurat') < '6.0.0') { \
-      message('Seurat >= 6.0.0 required, got ', packageVersion('Seurat')); quit(status = 1) \
+    if (packageVersion('Seurat') < '${SEURAT_VERSION}') { \
+      message('Seurat >= ${SEURAT_VERSION} required, got ', packageVersion('Seurat')); quit(status = 1) \
     }; \
     cat('All', length(pkgs), 'R packages available. Seurat', \
         as.character(packageVersion('Seurat')), '\n')"
