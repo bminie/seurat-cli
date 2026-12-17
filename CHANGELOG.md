@@ -67,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `make clean` also removes Nextflow/Snakemake work directories and pipeline result folders
 - Requires Seurat >= 6.0: scripts stop with install instructions on older versions. Docker image uses `rocker/r-ver:4.6.2` (Seurat 6 is newer than the R 4.5.3 package snapshot). Conda environments add the Seurat 6 build dependencies and the packages for the new features
 - `--threads` now uses Seurat's native multithreading (`setThreads()`) instead of `future` multisession workers: threads share one copy of the data, so memory no longer grows with the thread count (SCTransform on pbmc3k: 2.6 GB with 1 thread, 2.8 GB with 4)
-- `setup.R` installs ComplexHeatmap and destiny by default and the spatial readers with `--all`; it installs destiny 3.26 from Bioconductor 3.23 when the older release can't install (its `smoother` dependency was archived on CRAN), and sets a CRAN mirror when none is configured
+- `setup.R` installs ComplexHeatmap and destiny by default and the spatial readers with `--all`; it installs destiny from Bioconductor 3.24 (destiny 3.28) when the release for your R can't install (older releases depend on `smoother`, archived on CRAN, or compile as C++11, which RcppEigen 0.5 / Eigen 5 doesn't support), and sets a CRAN mirror when none is configured
 
 ### Fixed
 - Nextflow `--demo` passed a placeholder input file that didn't exist, which cloud executors can't upload; it is now `workflows/nextflow/assets/demo_placeholder.txt`

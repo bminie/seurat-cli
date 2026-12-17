@@ -77,9 +77,14 @@ install_if_missing <- function(pkg, source = "CRAN", repo = NULL) {
 }
 
 # destiny (diffusion maps for 07_sample_level.R): Bioconductor releases before
-# 3.23 depend on 'smoother', which CRAN archived in December 2025, so they no
-# longer install. destiny 3.26.0 (Bioconductor 3.23) dropped that dependency
-# and also installs on older R versions.
+# 3.23 depend on 'smoother', which CRAN archived in December 2025, and releases
+# before 3.24 compile as C++11, which RcppEigen 0.5 (Eigen 5, December 2026)
+# no longer supports. So on older R versions, install destiny from
+# Bioconductor 3.24 (destiny 3.28), which fixes both and still installs on
+# R 4.5. The version is read from that release's package index, so a patch
+# release there doesn't break the download.
+destiny_bioc_release <- "3.24"
+
 install_destiny <- function() {
   if (requireNamespace("destiny", quietly = TRUE)) {
     cat("  ✓ destiny already installed\n")
@@ -87,17 +92,19 @@ install_destiny <- function() {
   }
   if (install_if_missing("destiny", "Bioconductor")) return(TRUE)
 
-  cat("  Retrying with destiny 3.26.0 from Bioconductor 3.23...\n")
+  cat(sprintf("  Retrying with destiny from Bioconductor %s...\n", destiny_bioc_release))
   tryCatch({
     if (!requireNamespace("remotes", quietly = TRUE)) {
       install.packages("remotes", quiet = TRUE)
     }
+    contrib <- sprintf("https://bioconductor.org/packages/%s/bioc/src/contrib",
+                       destiny_bioc_release)
+    version <- utils::available.packages(contriburl = contrib)["destiny", "Version"]
     old <- options(repos = BiocManager::repositories())
     on.exit(options(old))
-    remotes::install_url(
-      "https://bioconductor.org/packages/3.23/bioc/src/contrib/destiny_3.26.0.tar.gz",
-      dependencies = NA, upgrade = "never", quiet = TRUE
-    )
+    # Not quiet, so a failed build shows its compiler errors
+    remotes::install_url(sprintf("%s/destiny_%s.tar.gz", contrib, version),
+                         dependencies = NA, upgrade = "never")
   }, error = function(e) cat(sprintf("    Error: %s\n", e$message)))
 
   ok <- requireNamespace("destiny", quietly = TRUE)
